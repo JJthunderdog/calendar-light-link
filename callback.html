@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Calendar Light</title>
+<style>body{font-family:system-ui,sans-serif;max-width:28rem;margin:2rem auto;padding:0 1rem}
+code{display:block;word-break:break-all;background:#eee;padding:.6rem;border-radius:6px}
+button{font-size:1rem;padding:.6rem 1rem;margin-top:.6rem}</style></head>
+<body><h2>Calendar Light</h2><p id="msg">Sending you back to your light…</p>
+<div id="fallback" hidden><p>If your light's page didn't open, copy this code and paste it on the light's page:</p>
+<code id="code"></code><button id="copy">Copy code</button></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var code = q.get("code"), state = q.get("state") || "", err = q.get("error");
+  var msg = document.getElementById("msg");
+  if (err) { msg.textContent = "Google sign-in was cancelled (" + err + "). Go back to your light's page and try again."; return; }
+  if (!code) { msg.textContent = "Nothing to do here."; return; }
+  document.getElementById("code").textContent = code;
+  document.getElementById("fallback").hidden = false;
+  document.getElementById("copy").onclick = function () { navigator.clipboard.writeText(code); this.textContent = "Copied"; };
+  var parts = state.split("|"), ip = parts[0], nonce = parts[1] || "";
+  var m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip);
+  var ok = m && m.slice(1).every(function (x) { return +x <= 255; }) &&
+    (+m[1] === 10 || (+m[1] === 192 && +m[2] === 168) || (+m[1] === 172 && +m[2] >= 16 && +m[2] <= 31));
+  if (!ok) { msg.textContent = "This link didn't come from a light on your home network."; return; }
+  location.replace("http://" + ip + "/oauth?code=" + encodeURIComponent(code) + "&state=" + encodeURIComponent(nonce));
+})();
+</script></body></html>
